@@ -242,7 +242,6 @@
                 }
             }
             
-            // *** FUNÇÃO CORRIGIDA AQUI ***
             function clearCheckedItems() {
                 Object.keys(shoppingList).forEach(category => {
                     shoppingList[category].forEach(item => {
@@ -252,12 +251,38 @@
                     });
                 });
                 saveList();
-                renderList(); // Re-renderiza a lista para mostrar os itens como desmarcados
+                renderList();
             }
 
+            // *** FUNÇÃO DE CARREGAMENTO CORRIGIDA ***
             function loadList() {
-                const savedList = localStorage.getItem('shoppingList');
-                shoppingList = savedList ? JSON.parse(savedList) : JSON.parse(JSON.stringify(initialList));
+                // Sempre começa com uma cópia nova da lista inicial.
+                // Isso garante que os itens deletados por engano voltem a aparecer.
+                let freshList = JSON.parse(JSON.stringify(initialList));
+
+                // Pega a lista salva para recuperar as quantidades, se existirem.
+                const savedListJSON = localStorage.getItem('shoppingList');
+                if (savedListJSON) {
+                    const savedList = JSON.parse(savedListJSON);
+                    Object.keys(freshList).forEach(category => {
+                        if (savedList[category]) {
+                            freshList[category].forEach(freshItem => {
+                                const savedItem = savedList[category].find(sItem => sItem.name === freshItem.name);
+                                if (savedItem && savedItem.quantity) {
+                                    freshItem.quantity = savedItem.quantity; // Aplica apenas a quantidade salva
+                                }
+                            });
+                        }
+                    });
+                }
+                
+                // Define a lista global como a lista restaurada e desmarcada.
+                shoppingList = freshList;
+                
+                // Salva este estado "limpo" de volta, para que o localStorage não guarde mais o estado antigo.
+                saveList(); 
+                
+                // Renderiza a lista na tela.
                 renderList();
             }
 
