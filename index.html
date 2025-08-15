@@ -242,44 +242,44 @@
                 }
             }
             
+            // *** FUNÇÃO "LIMPAR MARCADOS" CORRIGIDA ***
             function clearCheckedItems() {
                 Object.keys(shoppingList).forEach(category => {
                     shoppingList[category].forEach(item => {
                         if (item.checked) {
                             item.checked = false;
+                            item.quantity = ''; // Limpa também a quantidade
                         }
                     });
                 });
                 saveList();
-                renderList();
+                renderList(); // Re-renderiza a lista para mostrar as mudanças
             }
 
-            // *** FUNÇÃO DE CARREGAMENTO CORRIGIDA ***
+            // *** FUNÇÃO DE CARREGAMENTO (F5) CORRIGIDA ***
             function loadList() {
-                // Sempre começa com uma cópia nova da lista inicial.
-                // Isso garante que os itens deletados por engano voltem a aparecer.
+                // Sempre começa com uma cópia nova da lista inicial para restaurar itens e limpar o estado.
                 let freshList = JSON.parse(JSON.stringify(initialList));
 
-                // Pega a lista salva para recuperar as quantidades, se existirem.
+                // Verifica se há uma lista salva para recuperar os itens adicionados pelo usuário.
                 const savedListJSON = localStorage.getItem('shoppingList');
                 if (savedListJSON) {
                     const savedList = JSON.parse(savedListJSON);
-                    Object.keys(freshList).forEach(category => {
-                        if (savedList[category]) {
-                            freshList[category].forEach(freshItem => {
-                                const savedItem = savedList[category].find(sItem => sItem.name === freshItem.name);
-                                if (savedItem && savedItem.quantity) {
-                                    freshItem.quantity = savedItem.quantity; // Aplica apenas a quantidade salva
-                                }
-                            });
-                        }
-                    });
+                    // Se houver itens na categoria "Outros", adiciona-os à lista nova, mas com o estado resetado.
+                    if (savedList["Outros"] && savedList["Outros"].length > 0) {
+                        freshList["Outros"] = savedList["Outros"].map(item => ({
+                            name: item.name,
+                            unit: item.unit,
+                            checked: false, // Garante que comece desmarcado
+                            quantity: ''     // Garante que a quantidade comece vazia
+                        }));
+                    }
                 }
                 
-                // Define a lista global como a lista restaurada e desmarcada.
+                // Define a lista global como a lista limpa e restaurada.
                 shoppingList = freshList;
                 
-                // Salva este estado "limpo" de volta, para que o localStorage não guarde mais o estado antigo.
+                // Salva este estado "limpo" de volta, sobrescrevendo qualquer lista corrompida.
                 saveList(); 
                 
                 // Renderiza a lista na tela.
