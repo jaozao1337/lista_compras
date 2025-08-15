@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Compras Semanal</title>
+    <!-- Ícone da aba do site -->
+    <link rel="icon" type="image/png" href="carrinho-de-compras.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,43 +21,15 @@
         .progress-bar-fill {
             transition: width 0.4s ease-in-out;
         }
-        /* Estilos para Impressão - Mantidos caso o usuário queira usar o Ctrl+P */
-        @media print {
-            body {
-                background-color: white !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            main {
-                box-shadow: none !important;
-                padding: 0 !important;
-            }
-            .print-item {
-                border-bottom: 1px solid #e5e7eb;
-                padding: 8px 0;
-            }
-            .print-category {
-                margin-top: 20px;
-                border-bottom: 2px solid black;
-                padding-bottom: 5px;
-                font-size: 1.25rem;
-            }
-            .print-quantity {
-                display: inline !important;
-                margin-left: 8px;
-                color: #4b5563;
-            }
-        }
     </style>
 </head>
-<body class="bg-emerald-50 text-gray-800">
+<body class="bg-emerald-100 text-gray-800">
 
     <div class="container mx-auto max-w-2xl p-4 sm:p-6 md:p-8">
         <!-- Cabeçalho -->
         <header class="text-center mb-8 no-print">
-            <h1 class="text-4xl font-bold text-emerald-800">Minha Lista de Compras</h1>
-            <p class="text-emerald-600 mt-2">Sua lista semanal organizada e sempre salva!</p>
+            <h1 class="text-4xl font-bold text-emerald-900">Minha Lista de Compras</h1>
+            <p class="text-emerald-700 mt-2">Sua lista semanal organizada e sempre salva!</p>
         </header>
 
         <main class="bg-white p-6 rounded-2xl shadow-lg">
@@ -66,7 +40,7 @@
                     <span id="progress-text" class="text-sm font-medium text-gray-600">0%</span>
                 </div>
                 <div class="w-full bg-gray-200 rounded-full h-2.5">
-                    <div id="progress-bar" class="bg-teal-500 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+                    <div id="progress-bar" class="bg-teal-600 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
                 </div>
             </div>
 
@@ -85,7 +59,7 @@
                         <option value="kg">Quilos (kg)</option>
                         <option value="g">Gramas (g)</option>
                     </select>
-                    <button id="add-item-button" class="w-full sm:w-auto bg-teal-500 text-white font-semibold px-6 py-2 rounded-lg hover:bg-teal-600 transition-colors shadow-sm">
+                    <button id="add-item-button" class="w-full sm:w-auto bg-teal-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-teal-700 transition-colors shadow-sm">
                         Adicionar
                     </button>
                 </div>
@@ -112,11 +86,17 @@
     <!-- Modal para Copiar Lista -->
     <div id="copy-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden no-print z-50">
         <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md transform transition-all scale-95 opacity-0" id="modal-content">
-            <h3 class="text-xl font-semibold mb-4 text-gray-800">Sua lista para copiar</h3>
+            <h3 class="text-xl font-semibold mb-4 text-gray-800">Sua lista para compartilhar</h3>
             <textarea id="copy-textarea" readonly class="w-full h-48 p-3 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-teal-500 focus:border-transparent resize-none"></textarea>
-            <div class="mt-4 flex justify-end gap-3">
+            <div class="mt-4 flex flex-col sm:flex-row justify-end gap-3">
                 <button id="close-modal-button" class="px-5 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors">Fechar</button>
-                <button id="copy-button" class="px-5 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors">Copiar Lista</button>
+                <button id="copy-button" class="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">Copiar Lista</button>
+                <button id="share-whatsapp-button" class="flex items-center justify-center gap-2 px-5 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16">
+                        <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+                    </svg>
+                    <span>Compartilhar</span>
+                </button>
             </div>
         </div>
     </div>
@@ -131,13 +111,13 @@
             const progressText = document.getElementById('progress-text');
             const clearCheckedButton = document.getElementById('clear-checked-button');
             
-            // Novos elementos do Modal
             const generateListButton = document.getElementById('generate-list-button');
             const copyModal = document.getElementById('copy-modal');
             const modalContent = document.getElementById('modal-content');
             const copyTextarea = document.getElementById('copy-textarea');
             const closeModalButton = document.getElementById('close-modal-button');
             const copyButton = document.getElementById('copy-button');
+            const shareWhatsappButton = document.getElementById('share-whatsapp-button');
 
             const initialList = {
                 "Frutas": [
@@ -147,7 +127,7 @@
                     { name: 'Pimentão Vermelho', checked: false, unit: 'un' }, { name: 'Pimentão Verde', checked: false, unit: 'un' }, { name: 'Abobrinha', checked: false, unit: 'un' }, { name: 'Batata Salsa', checked: false, unit: 'un' }, { name: 'Batata Inglesa', checked: false, unit: 'kg' }, { name: 'Brócolis', checked: false, unit: 'un' }, { name: 'Cenoura', checked: false, unit: 'un' },
                 ],
                 "Mercearia": [
-                    { name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' },
+                    { name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' }, { name: 'Vinagre', checked: false, unit: 'un' },
                 ],
                 "Frios e Laticínios": [
                     { name: 'Frango Sassami', checked: false, unit: 'kg' }, { name: 'Requeijão Light', checked: false, unit: 'un' },
@@ -173,20 +153,20 @@
                     categoryDiv.className = 'mb-6';
                     const categoryTitle = document.createElement('h2');
                     categoryTitle.textContent = category;
-                    categoryTitle.className = 'text-xl font-semibold text-gray-700 mb-3 border-b pb-2 print-category';
+                    categoryTitle.className = 'text-xl font-semibold text-gray-700 mb-3 border-b pb-2';
                     categoryDiv.appendChild(categoryTitle);
                     const ul = document.createElement('ul');
                     ul.className = 'space-y-3';
                     
                     shoppingList[category].forEach((item, index) => {
                         const li = document.createElement('li');
-                        li.className = `flex items-center p-3 rounded-lg transition-all duration-300 print-item ${item.checked ? 'bg-emerald-50' : 'bg-gray-50'}`;
+                        li.className = `flex items-center p-3 rounded-lg transition-all duration-300 ${item.checked ? 'bg-emerald-50' : 'bg-gray-50'}`;
                         const uniqueId = `${category.replace(/\s/g, '-')}-${index}`;
                         const checkbox = document.createElement('input');
                         checkbox.type = 'checkbox';
                         checkbox.checked = item.checked;
                         checkbox.id = uniqueId;
-                        checkbox.className = 'h-5 w-5 rounded border-gray-300 text-teal-500 focus:ring-teal-500 cursor-pointer no-print';
+                        checkbox.className = 'h-5 w-5 rounded border-gray-300 text-teal-600 focus:ring-teal-600 cursor-pointer no-print';
                         
                         const itemContainer = document.createElement('div');
                         itemContainer.className = 'ml-4 flex-grow flex items-center justify-between';
@@ -195,12 +175,6 @@
                         label.textContent = item.name;
                         label.className = `flex-grow text-gray-700 cursor-pointer ${item.checked ? 'strikethrough' : ''}`;
                         
-                        const printQuantitySpan = document.createElement('span');
-                        printQuantitySpan.className = 'hidden print-quantity';
-                        if (item.quantity && parseFloat(item.quantity) > 0) {
-                            printQuantitySpan.textContent = `(${item.quantity} ${item.unit})`;
-                        }
-                        label.appendChild(printQuantitySpan);
                         itemContainer.appendChild(label);
 
                         const quantityContainer = document.createElement('div');
@@ -224,7 +198,6 @@
                         li.appendChild(itemContainer);
                         ul.appendChild(li);
 
-                        // Event Listeners
                         checkbox.addEventListener('change', () => {
                             item.checked = checkbox.checked;
                             updateVisuals(li, label, item.checked);
@@ -233,11 +206,6 @@
                         });
                         quantityInput.addEventListener('input', () => {
                             item.quantity = quantityInput.value;
-                            if (item.quantity && parseFloat(item.quantity) > 0) {
-                                printQuantitySpan.textContent = `(${item.quantity} ${item.unit})`;
-                            } else {
-                                printQuantitySpan.textContent = '';
-                            }
                             saveList();
                         });
                     });
@@ -274,12 +242,17 @@
                 }
             }
             
+            // *** FUNÇÃO CORRIGIDA AQUI ***
             function clearCheckedItems() {
                 Object.keys(shoppingList).forEach(category => {
-                    shoppingList[category] = shoppingList[category].filter(item => !item.checked);
+                    shoppingList[category].forEach(item => {
+                        if (item.checked) {
+                            item.checked = false;
+                        }
+                    });
                 });
                 saveList();
-                renderList();
+                renderList(); // Re-renderiza a lista para mostrar os itens como desmarcados
             }
 
             function loadList() {
@@ -288,19 +261,18 @@
                 renderList();
             }
 
-            // --- Lógica do Modal ---
             function showModal() {
                 copyModal.classList.remove('hidden');
                 setTimeout(() => {
                     modalContent.classList.remove('scale-95', 'opacity-0');
-                }, 10); // Pequeno delay para a transição funcionar
+                }, 10);
             }
 
             function hideModal() {
                 modalContent.classList.add('scale-95', 'opacity-0');
                 setTimeout(() => {
                     copyModal.classList.add('hidden');
-                }, 200); // Espera a transição terminar
+                }, 200);
             }
 
             generateListButton.addEventListener('click', () => {
@@ -318,7 +290,6 @@
                             }
                             listText += '\n';
                         });
-                        listText += '\n';
                     }
                 });
 
@@ -332,18 +303,22 @@
 
             copyButton.addEventListener('click', () => {
                 copyTextarea.select();
-                // document.execCommand('copy') é mais confiável em iframes
                 document.execCommand('copy');
-                
                 copyButton.textContent = 'Copiado!';
                 copyButton.classList.add('bg-green-500');
-                copyButton.classList.remove('bg-teal-500');
-
+                copyButton.classList.remove('bg-teal-600');
                 setTimeout(() => {
                     copyButton.textContent = 'Copiar Lista';
                     copyButton.classList.remove('bg-green-500');
-                    copyButton.classList.add('bg-teal-500');
+                    copyButton.classList.add('bg-teal-600');
                 }, 2000);
+            });
+            
+            shareWhatsappButton.addEventListener('click', () => {
+                const textToShare = copyTextarea.value;
+                const encodedText = encodeURIComponent(textToShare);
+                const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
+                window.open(whatsappUrl, '_blank');
             });
 
             closeModalButton.addEventListener('click', hideModal);
@@ -353,7 +328,6 @@
                 }
             });
 
-            // Event Listeners Gerais
             addItemButton.addEventListener('click', addNewItem);
             newItemInput.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') addNewItem();
