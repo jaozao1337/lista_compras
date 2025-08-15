@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Compras Semanal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .strikethrough {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        .progress-bar-fill {
+            transition: width 0.4s ease-in-out;
+        }
+        /* Estilos para Impressão */
+        @media print {
+            body {
+                background-color: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            main {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            .print-item {
+                border-bottom: 1px solid #e5e7eb;
+                padding: 8px 0;
+            }
+            .print-category {
+                margin-top: 20px;
+                border-bottom: 2px solid black;
+                padding-bottom: 5px;
+                font-size: 1.25rem;
+            }
+            .print-quantity {
+                display: inline !important;
+                margin-left: 8px;
+                color: #4b5563;
+            }
+        }
+    </style>
+</head>
+<body class="bg-emerald-50 text-gray-800">
+
+    <div class="container mx-auto max-w-2xl p-4 sm:p-6 md:p-8">
+        <!-- Cabeçalho -->
+        <header class="text-center mb-8 no-print">
+            <h1 class="text-4xl font-bold text-emerald-800">Minha Lista de Compras</h1>
+            <p class="text-emerald-600 mt-2">Sua lista semanal organizada e sempre salva!</p>
+        </header>
+
+        <main class="bg-white p-6 rounded-2xl shadow-lg">
+            <!-- Barra de Progresso (Não imprimível) -->
+            <div class="mb-6 no-print">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-600">Progresso</span>
+                    <span id="progress-text" class="text-sm font-medium text-gray-600">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-teal-500 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Container da Lista de Itens -->
+            <div id="shopping-list-container">
+                <!-- Categorias e itens serão inseridos aqui -->
+            </div>
+
+            <!-- Adicionar Novo Item (Não imprimível) -->
+            <div class="mt-8 pt-6 border-t border-gray-200 no-print">
+                <h2 class="text-lg font-semibold mb-3">Adicionar Novo Item</h2>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="new-item-input" placeholder="Digite o nome do item..." class="flex-grow w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition">
+                    <select id="new-item-unit" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition bg-white">
+                        <option value="un">Unidades</option>
+                        <option value="kg">Quilos (kg)</option>
+                        <option value="g">Gramas (g)</option>
+                    </select>
+                    <button id="add-item-button" class="w-full sm:w-auto bg-teal-500 text-white font-semibold px-6 py-2 rounded-lg hover:bg-teal-600 transition-colors shadow-sm">
+                        Adicionar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ações (Não imprimível) -->
+            <div class="mt-6 flex justify-center items-center gap-4 no-print">
+                 <button id="clear-checked-button" class="text-sm text-red-500 hover:text-red-700 font-medium transition-colors">
+                    Limpar marcados
+                </button>
+                <span class="text-gray-300">|</span>
+                <button id="print-button" class="text-sm text-teal-600 hover:text-teal-800 font-medium transition-colors">
+                    Imprimir Lista
+                </button>
+            </div>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="text-center mt-8 text-gray-400 text-sm no-print">
+            <p>Feito para facilitar suas compras.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const listContainer = document.getElementById('shopping-list-container');
+            const newItemInput = document.getElementById('new-item-input');
+            const newItemUnit = document.getElementById('new-item-unit');
+            const addItemButton = document.getElementById('add-item-button');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const clearCheckedButton = document.getElementById('clear-checked-button');
+            const printButton = document.getElementById('print-button');
+
+            const initialList = {
+                "Frutas": [
+                    { name: 'Maçã Fuji', checked: false, unit: 'un' },
+                    { name: 'Limão Taiti', checked: false, unit: 'un' },
+                    { name: 'Mamão', checked: false, unit: 'un' },
+                    { name: 'Melão', checked: false, unit: 'un' },
+                    { name: 'Banana', checked: false, unit: 'un' },
+                ],
+                "Legumes e Verduras": [
+                    { name: 'Pimentão Vermelho', checked: false, unit: 'un' },
+                    { name: 'Pimentão Verde', checked: false, unit: 'un' },
+                    { name: 'Abobrinha', checked: false, unit: 'un' },
+                    { name: 'Batata Salsa', checked: false, unit: 'un' },
+                    { name: 'Batata Inglesa', checked: false, unit: 'kg' },
+                    { name: 'Brócolis', checked: false, unit: 'un' },
+                    { name: 'Cenoura', checked: false, unit: 'un' },
+                ],
+                "Mercearia": [
+                    { name: 'Milho', checked: false, unit: 'un' },
+                    { name: 'Ervilha', checked: false, unit: 'un' },
+                    { name: 'Torrada Magic Toast', checked: false, unit: 'un' },
+                    { name: 'Tapioca 500g', checked: false, unit: 'un' },
+                    { name: 'Feijão Preto', checked: false, unit: 'kg' },
+                    { name: 'Doce de Leite', checked: false, unit: 'un' },
+                    { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' },
+                    { name: 'Leite em Pó', checked: false, unit: 'g' },
+                ],
+                "Frios e Laticínios": [
+                    { name: 'Frango Sassami', checked: false, unit: 'kg' },
+                    { name: 'Requeijão Light', checked: false, unit: 'un' },
+                ],
+                "Bebidas": [
+                    { name: 'Pepsi Twist', checked: false, unit: 'un' },
+                ],
+                "Outros": []
+            };
+
+            let shoppingList = {};
+
+            // Salva a lista no localStorage
+            function saveList() {
+                localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
+            }
+
+            // Renderiza a lista inteira
+            function renderList() {
+                listContainer.innerHTML = ''; // Limpa a lista antes de renderizar
+                Object.keys(shoppingList).forEach(category => {
+                    if (shoppingList[category].length === 0) return;
+
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'mb-6';
+
+                    const categoryTitle = document.createElement('h2');
+                    categoryTitle.textContent = category;
+                    categoryTitle.className = 'text-xl font-semibold text-gray-700 mb-3 border-b pb-2 print-category';
+                    categoryDiv.appendChild(categoryTitle);
+
+                    const ul = document.createElement('ul');
+                    ul.className = 'space-y-3';
+                    
+                    shoppingList[category].forEach((item) => {
+                        const li = document.createElement('li');
+                        li.className = `flex items-center p-3 rounded-lg transition-all duration-300 print-item ${item.checked ? 'bg-emerald-50' : 'bg-gray-50'}`;
+                        
+                        // Checkbox
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.checked = item.checked;
+                        checkbox.className = 'h-5 w-5 rounded border-gray-300 text-teal-500 focus:ring-teal-500 cursor-pointer no-print';
+                        checkbox.addEventListener('change', () => {
+                            item.checked = checkbox.checked;
+                            label.classList.toggle('strikethrough', item.checked);
+                            li.classList.toggle('bg-emerald-50', item.checked);
+                            li.classList.toggle('bg-gray-50', !item.checked);
+                            updateProgress();
+                            saveList();
+                        });
+
+                        // Container do item
+                        const itemContainer = document.createElement('div');
+                        itemContainer.className = 'ml-4 flex-grow flex items-center justify-between';
+
+                        const label = document.createElement('span');
+                        label.textContent = item.name;
+                        label.className = `text-gray-700 ${item.checked ? 'strikethrough' : ''}`;
+                        
+                        // Span para mostrar a quantidade na impressão
+                        const printQuantitySpan = document.createElement('span');
+                        printQuantitySpan.className = 'hidden print-quantity';
+                        if (item.quantity && parseFloat(item.quantity) > 0) {
+                            printQuantitySpan.textContent = `(${item.quantity} ${item.unit})`;
+                        }
+                        label.appendChild(printQuantitySpan);
+
+
+                        itemContainer.appendChild(label);
+
+                        // Container para input de quantidade
+                        const quantityContainer = document.createElement('div');
+                        quantityContainer.className = 'flex items-center no-print';
+
+                        const quantityInput = document.createElement('input');
+                        quantityInput.type = 'number';
+                        quantityInput.min = '0';
+                        // *** CORREÇÃO APLICADA AQUI ***
+                        quantityInput.step = (item.unit === 'un') ? '1' : '0.1';
+                        quantityInput.placeholder = '0';
+                        quantityInput.value = item.quantity || '';
+                        quantityInput.className = 'w-20 text-right px-2 py-1 border border-gray-200 rounded-md focus:ring-1 focus:ring-teal-500 focus:border-transparent';
+                        quantityInput.addEventListener('input', () => {
+                            item.quantity = quantityInput.value;
+                             if (item.quantity && parseFloat(item.quantity) > 0) {
+                                printQuantitySpan.textContent = `(${item.quantity} ${item.unit})`;
+                            } else {
+                                printQuantitySpan.textContent = '';
+                            }
+                            saveList();
+                        });
+                        
+                        const unitLabel = document.createElement('span');
+                        unitLabel.textContent = item.unit;
+                        unitLabel.className = 'ml-2 text-sm text-gray-500 w-6';
+
+                        quantityContainer.appendChild(quantityInput);
+                        quantityContainer.appendChild(unitLabel);
+                        itemContainer.appendChild(quantityContainer);
+                        
+                        li.appendChild(checkbox);
+                        li.appendChild(itemContainer);
+                        ul.appendChild(li);
+                    });
+
+                    categoryDiv.appendChild(ul);
+                    listContainer.appendChild(categoryDiv);
+                });
+                updateProgress();
+            }
+
+            // Atualiza a barra de progresso
+            function updateProgress() {
+                const allItems = Object.values(shoppingList).flat();
+                const checkedCount = allItems.filter(item => item.checked).length;
+                const totalCount = allItems.length;
+                const percentage = totalCount > 0 ? (checkedCount / totalCount) * 100 : 0;
+
+                progressBar.style.width = `${percentage}%`;
+                progressText.textContent = `${Math.round(percentage)}%`;
+            }
+
+            // Adiciona um novo item
+            function addNewItem() {
+                const itemName = newItemInput.value.trim();
+                const itemUnit = newItemUnit.value;
+                if (itemName) {
+                    if (!shoppingList['Outros']) {
+                        shoppingList['Outros'] = [];
+                    }
+                    shoppingList['Outros'].push({ name: itemName, checked: false, unit: itemUnit });
+                    newItemInput.value = '';
+                    saveList();
+                    renderList();
+                }
+            }
+            
+            // Limpa itens marcados
+            function clearCheckedItems() {
+                Object.keys(shoppingList).forEach(category => {
+                    shoppingList[category] = shoppingList[category].filter(item => !item.checked);
+                });
+                saveList();
+                renderList();
+            }
+
+            // Carrega a lista do localStorage ou usa a inicial
+            function loadList() {
+                const savedList = localStorage.getItem('shoppingList');
+                if (savedList) {
+                    shoppingList = JSON.parse(savedList);
+                } else {
+                    shoppingList = JSON.parse(JSON.stringify(initialList)); // Deep copy
+                }
+                renderList();
+            }
+
+            // Event Listeners
+            addItemButton.addEventListener('click', addNewItem);
+            newItemInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addNewItem();
+                }
+            });
+            clearCheckedButton.addEventListener('click', clearCheckedItems);
+            printButton.addEventListener('click', () => {
+                window.print();
+            });
+
+            // Carrega a lista ao iniciar
+            loadList();
+        });
+    </script>
+</body>
+</html>
