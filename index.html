@@ -21,6 +21,25 @@
         .progress-bar-fill {
             transition: width 0.4s ease-in-out;
         }
+        .gemini-button {
+            background: linear-gradient(to right, #4f46e5, #ec4899);
+            color: white;
+        }
+        .gemini-button:hover {
+            background: linear-gradient(to right, #4338ca, #db2777);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body class="bg-emerald-100 text-gray-800">
@@ -66,13 +85,17 @@
             </div>
 
             <!-- Ações -->
-            <div class="mt-6 flex justify-center items-center gap-4 no-print">
+            <div class="mt-6 flex flex-col sm:flex-row justify-center items-center gap-4 no-print">
                  <button id="clear-checked-button" class="text-sm text-red-500 hover:text-red-700 font-medium transition-colors">
                     Limpar marcados
                 </button>
-                <span class="text-gray-300">|</span>
+                <span class="text-gray-300 hidden sm:inline">|</span>
                 <button id="generate-list-button" class="text-sm text-teal-600 hover:text-teal-800 font-medium transition-colors">
                     Gerar Lista para WhatsApp
+                </button>
+                <span class="text-gray-300 hidden sm:inline">|</span>
+                <button id="generate-recipe-button" class="gemini-button text-sm font-medium py-2 px-4 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                    ✨ Gerar Receita
                 </button>
             </div>
         </main>
@@ -92,17 +115,29 @@
                 <button id="close-modal-button" class="px-5 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors">Fechar</button>
                 <button id="copy-button" class="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">Copiar Lista</button>
                 <button id="share-whatsapp-button" class="flex items-center justify-center gap-2 px-5 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16">
-                        <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
-                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
                     <span>Compartilhar</span>
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- Modal para Receita Gemini -->
+    <div id="recipe-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden no-print z-50">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-lg transform transition-all scale-95 opacity-0" id="recipe-modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold text-gray-800">✨ Receita Mágica do Gemini</h3>
+                <button id="close-recipe-modal-button" class="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <div id="recipe-content" class="w-full h-72 p-3 border border-gray-200 rounded-md bg-gray-50 overflow-y-auto whitespace-pre-wrap">
+                <!-- Conteúdo da receita ou loader aqui -->
+            </div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Elementos existentes
             const listContainer = document.getElementById('shopping-list-container');
             const newItemInput = document.getElementById('new-item-input');
             const newItemUnit = document.getElementById('new-item-unit');
@@ -110,7 +145,6 @@
             const progressBar = document.getElementById('progress-bar');
             const progressText = document.getElementById('progress-text');
             const clearCheckedButton = document.getElementById('clear-checked-button');
-            
             const generateListButton = document.getElementById('generate-list-button');
             const copyModal = document.getElementById('copy-modal');
             const modalContent = document.getElementById('modal-content');
@@ -119,36 +153,30 @@
             const copyButton = document.getElementById('copy-button');
             const shareWhatsappButton = document.getElementById('share-whatsapp-button');
 
+            // Novos elementos para a funcionalidade Gemini
+            const generateRecipeButton = document.getElementById('generate-recipe-button');
+            const recipeModal = document.getElementById('recipe-modal');
+            const recipeModalContent = document.getElementById('recipe-modal-content');
+            const closeRecipeModalButton = document.getElementById('close-recipe-modal-button');
+            const recipeContent = document.getElementById('recipe-content');
+
             const initialList = {
-                "Frutas": [
-                    { name: 'Maçã Fuji', checked: false, unit: 'un' }, { name: 'Limão Taiti', checked: false, unit: 'un' }, { name: 'Mamão', checked: false, unit: 'un' }, { name: 'Melão', checked: false, unit: 'un' }, { name: 'Banana', checked: false, unit: 'un' },
-                ],
-                "Legumes e Verduras": [
-                    { name: 'Pimentão Vermelho', checked: false, unit: 'un' }, { name: 'Pimentão Verde', checked: false, unit: 'un' }, { name: 'Abobrinha', checked: false, unit: 'un' }, { name: 'Batata Salsa', checked: false, unit: 'un' }, { name: 'Batata Inglesa', checked: false, unit: 'kg' }, { name: 'Brócolis', checked: false, unit: 'un' }, { name: 'Cenoura', checked: false, unit: 'un' },
-                ],
-                "Mercearia": [
-                    { name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' }, { name: 'Vinagre', checked: false, unit: 'un' },
-                ],
-                "Frios e Laticínios": [
-                    { name: 'Frango Sassami', checked: false, unit: 'kg' }, { name: 'Requeijão Light', checked: false, unit: 'un' },
-                ],
-                "Bebidas": [
-                    { name: 'Pepsi Twist', checked: false, unit: 'un' },
-                ],
+                "Frutas": [{ name: 'Maçã Fuji', checked: false, unit: 'un' }, { name: 'Limão Taiti', checked: false, unit: 'un' }, { name: 'Mamão', checked: false, unit: 'un' }, { name: 'Melão', checked: false, unit: 'un' }, { name: 'Banana', checked: false, unit: 'un' }],
+                "Legumes e Verduras": [{ name: 'Pimentão Vermelho', checked: false, unit: 'un' }, { name: 'Pimentão Verde', checked: false, unit: 'un' }, { name: 'Abobrinha', checked: false, unit: 'un' }, { name: 'Batata Salsa', checked: false, unit: 'un' }, { name: 'Batata Inglesa', checked: false, unit: 'kg' }, { name: 'Brócolis', checked: false, unit: 'un' }, { name: 'Cenoura', checked: false, unit: 'un' }, { name: 'Tomate', checked: false, unit: 'un' }, { name: 'Alho Poró', checked: false, unit: 'un' }],
+                "Mercearia": [{ name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' }, { name: 'Vinagre', checked: false, unit: 'un' }, { name: 'Pasta de Amendoim', checked: false, unit: 'un' }],
+                "Frios e Laticínios": [{ name: 'Frango Sassami', checked: false, unit: 'kg' }, { name: 'Requeijão Light', checked: false, unit: 'un' }],
+                "Bebidas": [{ name: 'Pepsi Twist', checked: false, unit: 'un' }],
                 "Outros": []
             };
 
             let shoppingList = {};
 
-            function saveList() {
-                localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
-            }
+            function saveList() { localStorage.setItem('shoppingList', JSON.stringify(shoppingList)); }
 
             function renderList() {
                 listContainer.innerHTML = '';
                 Object.keys(shoppingList).forEach(category => {
                     if (shoppingList[category].length === 0) return;
-
                     const categoryDiv = document.createElement('div');
                     categoryDiv.className = 'mb-6';
                     const categoryTitle = document.createElement('h2');
@@ -157,7 +185,6 @@
                     categoryDiv.appendChild(categoryTitle);
                     const ul = document.createElement('ul');
                     ul.className = 'space-y-3';
-                    
                     shoppingList[category].forEach((item, index) => {
                         const li = document.createElement('li');
                         li.className = `flex items-center p-3 rounded-lg transition-all duration-300 ${item.checked ? 'bg-emerald-50' : 'bg-gray-50'}`;
@@ -167,16 +194,13 @@
                         checkbox.checked = item.checked;
                         checkbox.id = uniqueId;
                         checkbox.className = 'h-5 w-5 rounded border-gray-300 text-teal-600 focus:ring-teal-600 cursor-pointer no-print';
-                        
                         const itemContainer = document.createElement('div');
                         itemContainer.className = 'ml-4 flex-grow flex items-center justify-between';
                         const label = document.createElement('label');
                         label.htmlFor = uniqueId;
                         label.textContent = item.name;
                         label.className = `flex-grow text-gray-700 cursor-pointer ${item.checked ? 'strikethrough' : ''}`;
-                        
                         itemContainer.appendChild(label);
-
                         const quantityContainer = document.createElement('div');
                         quantityContainer.className = 'flex items-center no-print';
                         const quantityInput = document.createElement('input');
@@ -186,18 +210,15 @@
                         quantityInput.placeholder = '0';
                         quantityInput.value = item.quantity || '';
                         quantityInput.className = 'w-20 text-right px-2 py-1 border border-gray-200 rounded-md focus:ring-1 focus:ring-teal-500 focus:border-transparent';
-                        
                         const unitLabel = document.createElement('span');
                         unitLabel.textContent = item.unit;
                         unitLabel.className = 'ml-2 text-sm text-gray-500 w-6';
                         quantityContainer.appendChild(quantityInput);
                         quantityContainer.appendChild(unitLabel);
                         itemContainer.appendChild(quantityContainer);
-                        
                         li.appendChild(checkbox);
                         li.appendChild(itemContainer);
                         ul.appendChild(li);
-
                         checkbox.addEventListener('change', () => {
                             item.checked = checkbox.checked;
                             updateVisuals(li, label, item.checked);
@@ -242,62 +263,41 @@
                 }
             }
             
-            // *** FUNÇÃO "LIMPAR MARCADOS" CORRIGIDA ***
             function clearCheckedItems() {
                 Object.keys(shoppingList).forEach(category => {
                     shoppingList[category].forEach(item => {
                         if (item.checked) {
                             item.checked = false;
-                            item.quantity = ''; // Limpa também a quantidade
+                            item.quantity = '';
                         }
                     });
                 });
                 saveList();
-                renderList(); // Re-renderiza a lista para mostrar as mudanças
-            }
-
-            // *** FUNÇÃO DE CARREGAMENTO (F5) CORRIGIDA ***
-            function loadList() {
-                // Sempre começa com uma cópia nova da lista inicial para restaurar itens e limpar o estado.
-                let freshList = JSON.parse(JSON.stringify(initialList));
-
-                // Verifica se há uma lista salva para recuperar os itens adicionados pelo usuário.
-                const savedListJSON = localStorage.getItem('shoppingList');
-                if (savedListJSON) {
-                    const savedList = JSON.parse(savedListJSON);
-                    // Se houver itens na categoria "Outros", adiciona-os à lista nova, mas com o estado resetado.
-                    if (savedList["Outros"] && savedList["Outros"].length > 0) {
-                        freshList["Outros"] = savedList["Outros"].map(item => ({
-                            name: item.name,
-                            unit: item.unit,
-                            checked: false, // Garante que comece desmarcado
-                            quantity: ''     // Garante que a quantidade comece vazia
-                        }));
-                    }
-                }
-                
-                // Define a lista global como a lista limpa e restaurada.
-                shoppingList = freshList;
-                
-                // Salva este estado "limpo" de volta, sobrescrevendo qualquer lista corrompida.
-                saveList(); 
-                
-                // Renderiza a lista na tela.
                 renderList();
             }
 
-            function showModal() {
-                copyModal.classList.remove('hidden');
-                setTimeout(() => {
-                    modalContent.classList.remove('scale-95', 'opacity-0');
-                }, 10);
+            function loadList() {
+                let freshList = JSON.parse(JSON.stringify(initialList));
+                const savedListJSON = localStorage.getItem('shoppingList');
+                if (savedListJSON) {
+                    const savedList = JSON.parse(savedListJSON);
+                    if (savedList["Outros"] && savedList["Outros"].length > 0) {
+                        freshList["Outros"] = savedList["Outros"].map(item => ({ name: item.name, unit: item.unit, checked: false, quantity: '' }));
+                    }
+                }
+                shoppingList = freshList;
+                saveList(); 
+                renderList();
             }
 
-            function hideModal() {
-                modalContent.classList.add('scale-95', 'opacity-0');
-                setTimeout(() => {
-                    copyModal.classList.add('hidden');
-                }, 200);
+            function showModal(modal, content) {
+                modal.classList.remove('hidden');
+                setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); }, 10);
+            }
+
+            function hideModal(modal, content) {
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { modal.classList.add('hidden'); }, 200);
             }
 
             generateListButton.addEventListener('click', () => {
@@ -317,13 +317,8 @@
                         });
                     }
                 });
-
-                if (!hasItems) {
-                    listText = 'Nenhum item marcado na lista.';
-                }
-
-                copyTextarea.value = listText.trim();
-                showModal();
+                copyTextarea.value = hasItems ? listText.trim() : 'Nenhum item marcado na lista.';
+                showModal(copyModal, modalContent);
             });
 
             copyButton.addEventListener('click', () => {
@@ -340,23 +335,64 @@
             });
             
             shareWhatsappButton.addEventListener('click', () => {
-                const textToShare = copyTextarea.value;
-                const encodedText = encodeURIComponent(textToShare);
-                const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
-                window.open(whatsappUrl, '_blank');
+                const encodedText = encodeURIComponent(copyTextarea.value);
+                window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
             });
 
-            closeModalButton.addEventListener('click', hideModal);
-            copyModal.addEventListener('click', (e) => {
-                if (e.target === copyModal) {
-                    hideModal();
+            closeModalButton.addEventListener('click', () => hideModal(copyModal, modalContent));
+            copyModal.addEventListener('click', (e) => { if (e.target === copyModal) hideModal(copyModal, modalContent); });
+
+            // --- Lógica do Gemini ---
+            generateRecipeButton.addEventListener('click', async () => {
+                const checkedItems = Object.values(shoppingList).flat().filter(item => item.checked);
+                
+                recipeContent.innerHTML = '<div class="flex justify-center items-center h-full"><div class="loader"></div></div>';
+                showModal(recipeModal, recipeModalContent);
+
+                if (checkedItems.length < 2) {
+                    recipeContent.textContent = 'Por favor, selecione pelo menos 2 ingredientes para gerar uma receita.';
+                    return;
+                }
+
+                const ingredientsList = checkedItems.map(item => item.name).join(', ');
+                const prompt = `Crie uma receita simples e rápida usando os seguintes ingredientes: ${ingredientsList}. Se algum ingrediente essencial estiver faltando (como óleo ou sal), pode adicioná-lo. Formate a resposta de forma clara com um título para a receita, uma seção de "Ingredientes" e uma seção de "Modo de Preparo".`;
+
+                try {
+                    let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                    const payload = { contents: chatHistory };
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                    
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts[0].text) {
+                        const recipeText = result.candidates[0].content.parts[0].text;
+                        recipeContent.textContent = recipeText;
+                    } else {
+                        throw new Error("Resposta da API inválida.");
+                    }
+                } catch (error) {
+                    console.error("Erro ao chamar a API Gemini:", error);
+                    recipeContent.textContent = "Desculpe, não foi possível gerar a receita neste momento. Tente novamente mais tarde.";
                 }
             });
 
+            closeRecipeModalButton.addEventListener('click', () => hideModal(recipeModal, recipeModalContent));
+            recipeModal.addEventListener('click', (e) => { if (e.target === recipeModal) hideModal(recipeModal, recipeModalContent); });
+
+            // Event Listeners Gerais
             addItemButton.addEventListener('click', addNewItem);
-            newItemInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') addNewItem();
-            });
+            newItemInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addNewItem(); });
             clearCheckedButton.addEventListener('click', clearCheckedItems);
 
             loadList();
