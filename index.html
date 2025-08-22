@@ -163,7 +163,7 @@
             const initialList = {
                 "Frutas": [{ name: 'Maçã Fuji', checked: false, unit: 'un' }, { name: 'Limão Taiti', checked: false, unit: 'un' }, { name: 'Mamão', checked: false, unit: 'un' }, { name: 'Melão', checked: false, unit: 'un' }, { name: 'Banana', checked: false, unit: 'un' }],
                 "Legumes e Verduras": [{ name: 'Pimentão Vermelho', checked: false, unit: 'un' }, { name: 'Pimentão Verde', checked: false, unit: 'un' }, { name: 'Abobrinha', checked: false, unit: 'un' }, { name: 'Batata Salsa', checked: false, unit: 'un' }, { name: 'Batata Inglesa', checked: false, unit: 'kg' }, { name: 'Brócolis', checked: false, unit: 'un' }, { name: 'Cenoura', checked: false, unit: 'un' }, { name: 'Tomate', checked: false, unit: 'un' }, { name: 'Alho Poró', checked: false, unit: 'un' }],
-                "Mercearia": [{ name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' }, { name: 'Vinagre', checked: false, unit: 'un' }, { name: 'Pasta de Amendoim', checked: false, unit: 'un' }, { name: 'Aveia', checked: false, unit: 'g' }],
+                "Mercearia": [{ name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' }, { name: 'Vinagre', checked: false, unit: 'un' }, { name: 'Pasta de Amendoim', checked: false, unit: 'un' }, { name: 'Aveia', checked: false, unit: 'g' }, { name: 'Tempero Sazon p/ Frango', checked: false, unit: 'un' }, { name: 'Tempero Sazon p/ Legumes', checked: false, unit: 'un' }, { name: 'Pimenta Liquída', checked: false, unit: 'un' }],
                 "Frios e Laticínios": [{ name: 'Frango Sassami', checked: false, unit: 'kg' }, { name: 'Requeijão Light', checked: false, unit: 'un' }],
                 "Bebidas": [{ name: 'Pepsi Twist', checked: false, unit: 'un' }],
                 "Outros": []
@@ -360,7 +360,7 @@
                 try {
                     let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
                     const payload = { contents: chatHistory };
-                    const apiKey = "";
+                    const apiKey = "AIzaSyB8DEuOcAad3AGQt-Yude4-B83l8ZFayzE";
                     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
                     
                     const response = await fetch(apiUrl, {
