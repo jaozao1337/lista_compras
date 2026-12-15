@@ -1,402 +1,762 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Compras Semanal</title>
-    <!-- Ícone da aba do site -->
-    <link rel="icon" type="image/png" href="carrinho-de-compras.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .strikethrough {
-            text-decoration: line-through;
-            color: #9ca3af;
-        }
-        .progress-bar-fill {
-            transition: width 0.4s ease-in-out;
-        }
-        .gemini-button {
-            background: linear-gradient(to right, #4f46e5, #ec4899);
-            color: white;
-        }
-        .gemini-button:hover {
-            background: linear-gradient(to right, #4338ca, #db2777);
-        }
-        .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #4f46e5;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de Compras</title>
+<meta name="description" content="Lista de compras semanal: monte a lista em casa, marque no mercado e compartilhe no WhatsApp.">
+<meta name="theme-color" content="#F4F1E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1712" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="carrinho-de-compras.png">
+<link rel="apple-touch-icon" href="carrinho-de-compras.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1E8; --surface:#FFFFFF; --surface-2:#FAF8F2; --ink:#16271D; --muted:#6B7A70; --line:#E6E1D3;
+  --accent:#1F7A4D; --accent-ink:#FFFFFF; --accent-soft:#DDEFE3; --mustard:#F2B33D; --danger:#C94A35;
+  --shadow:0 1px 2px rgba(22,39,29,.06),0 8px 24px -12px rgba(22,39,29,.18);
+  --radius:18px; --safe-b:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1712; --surface:#17221B; --surface-2:#1C2921; --ink:#E9EFE9; --muted:#93A399; --line:#26352C;
+  --accent:#4CC38A; --accent-ink:#0B1A12; --accent-soft:#1B3326; --mustard:#E8B04A; --danger:#E06A55;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;min-height:100dvh;padding-bottom:calc(96px + var(--safe-b))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.top.scrolled{border-color:var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 0 10px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center;font-size:21px;flex:none}
+.titles{flex:1;min-width:0}
+.titles h1{font-size:22px;font-weight:800;line-height:1.1}
+.titles p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted);flex:none}
+.icon-btn:hover{background:var(--surface)}
+.icon-btn svg{width:22px;height:22px}
+
+.seg{margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:10px 8px;border-radius:10px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
+.seg button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.pill{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--mustard);color:#2A1E04;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+
+.summary{display:flex;align-items:center;gap:14px;padding:12px 0 4px}
+.ring{--p:0;width:52px;height:52px;border-radius:50%;flex:none;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;transition:--p .4s}
+.ring span{width:42px;height:42px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700}
+.summary .big{font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:20px;font-weight:800}
+.summary .small{color:var(--muted);font-size:13px}
+
+.search{position:relative;margin:10px 0 6px}
+.search input{width:100%;padding:12px 40px 12px 42px;border-radius:14px;border:1px solid var(--line);background:var(--surface);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--muted)}
+.search .clear{position:absolute;right:6px;top:50%;translate:0 -50%;width:32px;height:32px;border-radius:10px;color:var(--muted);display:none}
+.search.has .clear{display:grid;place-items:center}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:500;white-space:nowrap}
+.chip b{color:var(--accent);margin-left:4px}
+
+/* Sections */
+section.cat{margin:10px 0 18px}
+.cat-head{display:flex;align-items:center;gap:10px;width:100%;padding:8px 2px;text-align:left}
+.cat-head .emo{font-size:20px}
+.cat-head h2{font-size:18px;font-weight:800;flex:1}
+.cat-head .count{font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:3px 9px;border-radius:99px}
+.cat-head .chev{width:18px;height:18px;color:var(--muted);transition:rotate .2s}
+section.cat.closed .chev{rotate:-90deg}
+section.cat.closed ul{display:none}
+ul.items{list-style:none;margin:6px 0 0;padding:0;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+.row{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;min-height:58px;border-top:1px solid var(--line);transition:background .2s}
+.row:first-child{border-top:0}
+.row.on{background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface))}
+.tick{width:28px;height:28px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;flex:none;transition:all .18s;background:var(--surface)}
+.tick svg{width:16px;height:16px;color:var(--accent-ink);opacity:0;scale:.5;transition:all .18s}
+.row.on .tick,.row.got .tick{background:var(--accent);border-color:var(--accent)}
+.row.on .tick svg,.row.got .tick svg{opacity:1;scale:1}
+.name{flex:1;min-width:0;text-align:left;font-size:16px;font-weight:500;padding:6px 0;overflow-wrap:anywhere}
+.name small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
+.row.got .name>span{text-decoration:line-through;color:var(--muted)}
+.row.got{opacity:.7}
+
+.step{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;flex:none;height:40px}
+.step button{width:34px;height:38px;font-size:20px;color:var(--accent);font-weight:600}
+.step label{display:flex;align-items:baseline;gap:3px}
+.step input{width:42px;border:0;background:none;text-align:right;font-weight:600;outline:none;padding:0;font-size:16px}
+.step .unit{font-size:12px;color:var(--muted);width:20px}
+.more{width:34px;height:40px;border-radius:10px;color:var(--muted);display:grid;place-items:center;flex:none}
+.more svg{width:20px;height:20px}
+
+.price{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:0 10px;height:40px;background:var(--surface-2);flex:none}
+.price span{font-size:12px;color:var(--muted);font-weight:600}
+.price input{width:64px;border:0;background:none;outline:none;text-align:right;font-weight:600;font-size:16px;padding:0}
+
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty .e{font-size:44px}
+.empty h3{color:var(--ink);font-size:20px;margin:8px 0 4px}
+
+/* Bottom bar */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + var(--safe-b));background:linear-gradient(to top,var(--bg) 65%,transparent)}
+.dock .wrap{display:flex;gap:10px;padding:0}
+.btn{height:52px;border-radius:16px;padding:0 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);flex:1;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn.ghost{background:var(--surface);border:1px solid var(--line)}
+.btn.dark{background:var(--ink);color:var(--bg);flex:1}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.wa{background:#25D366;color:#073B1C}
+.btn.full{width:100%}
+
+/* Sheets */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog::backdrop{background:rgba(10,18,13,.45);backdrop-filter:blur(2px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;background:var(--surface);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + var(--safe-b));max-height:90dvh;overflow:auto;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@media (min-width:700px){.sheet{bottom:auto;top:50%;translate:0 -50%;border-radius:26px;padding-bottom:20px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:22px;font-weight:800;margin-bottom:14px}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);outline:none;font-size:16px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:200px;resize:vertical;font-size:14px;line-height:1.5}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-weight:500}
+.opts button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.actions{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 14px}
+.hist{list-style:none;padding:0;margin:0 0 16px}
+.hist li{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li:first-child{border-top:0}
+.recipe{white-space:pre-wrap;font-size:14px;line-height:1.55;background:var(--surface-2);border-radius:14px;padding:14px;min-height:160px}
+.spinner{width:32px;height:32px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite;margin:50px auto}
+@keyframes spin{to{rotate:360deg}}
+.divider{height:1px;background:var(--line);margin:18px 0}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));translate:-50% 20px;opacity:0;pointer-events:none;z-index:60;background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;font-weight:500;transition:all .25s;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
+.toast.show{translate:-50% 0;opacity:1;pointer-events:auto}
+.toast button{color:var(--mustard);font-weight:700;padding:6px 8px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="bg-emerald-100 text-gray-800">
+<body>
 
-    <div class="container mx-auto max-w-2xl p-4 sm:p-6 md:p-8">
-        <!-- Cabeçalho -->
-        <header class="text-center mb-8 no-print">
-            <h1 class="text-4xl font-bold text-emerald-900">Minha Lista de Compras</h1>
-            <p class="text-emerald-700 mt-2">Sua lista semanal organizada e sempre salva!</p>
-        </header>
-
-        <main class="bg-white p-6 rounded-2xl shadow-lg">
-            <!-- Barra de Progresso -->
-            <div class="mb-6 no-print">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-sm font-medium text-gray-600">Progresso</span>
-                    <span id="progress-text" class="text-sm font-medium text-gray-600">0%</span>
-                </div>
-                <div class="w-full bg-gray-200 rounded-full h-2.5">
-                    <div id="progress-bar" class="bg-teal-600 h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <!-- Container da Lista de Itens -->
-            <div id="shopping-list-container">
-                <!-- Categorias e itens serão inseridos aqui -->
-            </div>
-
-            <!-- Adicionar Novo Item -->
-            <div class="mt-8 pt-6 border-t border-gray-200 no-print">
-                <h2 class="text-lg font-semibold mb-3">Adicionar Novo Item</h2>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="new-item-input" placeholder="Digite o nome do item..." class="flex-grow w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition">
-                    <select id="new-item-unit" class="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition bg-white">
-                        <option value="un">Unidades</option>
-                        <option value="kg">Quilos (kg)</option>
-                        <option value="g">Gramas (g)</option>
-                    </select>
-                    <button id="add-item-button" class="w-full sm:w-auto bg-teal-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-teal-700 transition-colors shadow-sm">
-                        Adicionar
-                    </button>
-                </div>
-            </div>
-
-            <!-- Ações -->
-            <div class="mt-6 flex flex-col sm:flex-row justify-center items-center gap-4 no-print">
-                 <button id="clear-checked-button" class="text-sm text-red-500 hover:text-red-700 font-medium transition-colors">
-                    Limpar marcados
-                </button>
-                <span class="text-gray-300 hidden sm:inline">|</span>
-                <button id="generate-list-button" class="text-sm text-teal-600 hover:text-teal-800 font-medium transition-colors">
-                    Gerar Lista para WhatsApp
-                </button>
-                <span class="text-gray-300 hidden sm:inline">|</span>
-                <button id="generate-recipe-button" class="gemini-button text-sm font-medium py-2 px-4 rounded-lg shadow-md transition-transform transform hover:scale-105">
-                    ✨ Gerar Receita
-                </button>
-            </div>
-        </main>
-
-        <!-- Rodapé -->
-        <footer class="text-center mt-8 text-gray-400 text-sm no-print">
-            <p>Feito para facilitar suas compras.</p>
-        </footer>
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="logo" aria-hidden="true">🛒</div>
+      <div class="titles">
+        <h1>Lista de Compras</h1>
+        <p id="subtitle">Semana de …</p>
+      </div>
+      <button class="icon-btn" id="btn-settings" aria-label="Configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
-
-    <!-- Modal para Copiar Lista -->
-    <div id="copy-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden no-print z-50">
-        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md transform transition-all scale-95 opacity-0" id="modal-content">
-            <h3 class="text-xl font-semibold mb-4 text-gray-800">Sua lista para compartilhar</h3>
-            <textarea id="copy-textarea" readonly class="w-full h-48 p-3 border border-gray-300 rounded-md bg-gray-50 focus:ring-2 focus:ring-teal-500 focus:border-transparent resize-none"></textarea>
-            <div class="mt-4 flex flex-col sm:flex-row justify-end gap-3">
-                <button id="close-modal-button" class="px-5 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors">Fechar</button>
-                <button id="copy-button" class="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">Copiar Lista</button>
-                <button id="share-whatsapp-button" class="flex items-center justify-center gap-2 px-5 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
-                    <span>Compartilhar</span>
-                </button>
-            </div>
-        </div>
+    <div class="seg" role="tablist">
+      <button role="tab" id="tab-plan" aria-selected="true">📝 Montar lista</button>
+      <button role="tab" id="tab-shop" aria-selected="false">🛒 No mercado <span class="pill" id="pill">0</span></button>
     </div>
+  </div>
+</header>
 
-    <!-- Modal para Receita Gemini -->
-    <div id="recipe-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden no-print z-50">
-        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-lg transform transition-all scale-95 opacity-0" id="recipe-modal-content">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-semibold text-gray-800">✨ Receita Mágica do Gemini</h3>
-                <button id="close-recipe-modal-button" class="text-gray-400 hover:text-gray-600">&times;</button>
-            </div>
-            <div id="recipe-content" class="w-full h-72 p-3 border border-gray-200 rounded-md bg-gray-50 overflow-y-auto whitespace-pre-wrap">
-                <!-- Conteúdo da receita ou loader aqui -->
-            </div>
-        </div>
+<div class="wrap">
+    <div class="summary" id="summary"></div>
+    <div class="search" id="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Buscar item…" autocomplete="off" aria-label="Buscar item">
+      <button class="clear" id="search-clear" aria-label="Limpar busca">✕</button>
     </div>
+    <nav class="chips" id="chips" aria-label="Categorias"></nav>
+</div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Elementos existentes
-            const listContainer = document.getElementById('shopping-list-container');
-            const newItemInput = document.getElementById('new-item-input');
-            const newItemUnit = document.getElementById('new-item-unit');
-            const addItemButton = document.getElementById('add-item-button');
-            const progressBar = document.getElementById('progress-bar');
-            const progressText = document.getElementById('progress-text');
-            const clearCheckedButton = document.getElementById('clear-checked-button');
-            const generateListButton = document.getElementById('generate-list-button');
-            const copyModal = document.getElementById('copy-modal');
-            const modalContent = document.getElementById('modal-content');
-            const copyTextarea = document.getElementById('copy-textarea');
-            const closeModalButton = document.getElementById('close-modal-button');
-            const copyButton = document.getElementById('copy-button');
-            const shareWhatsappButton = document.getElementById('share-whatsapp-button');
+<main class="wrap" id="list"></main>
 
-            // Novos elementos para a funcionalidade Gemini
-            const generateRecipeButton = document.getElementById('generate-recipe-button');
-            const recipeModal = document.getElementById('recipe-modal');
-            const recipeModalContent = document.getElementById('recipe-modal-content');
-            const closeRecipeModalButton = document.getElementById('close-recipe-modal-button');
-            const recipeContent = document.getElementById('recipe-content');
+<div class="dock">
+  <div class="wrap" id="dock"></div>
+</div>
 
-            const initialList = {
-                "Frutas": [{ name: 'Maçã Fuji', checked: false, unit: 'un' }, { name: 'Limão Taiti', checked: false, unit: 'un' }, { name: 'Mamão', checked: false, unit: 'un' }, { name: 'Melão', checked: false, unit: 'un' }, { name: 'Banana', checked: false, unit: 'un' }],
-                "Legumes e Verduras": [{ name: 'Pimentão Vermelho', checked: false, unit: 'un' }, { name: 'Pimentão Verde', checked: false, unit: 'un' }, { name: 'Abobrinha', checked: false, unit: 'un' }, { name: 'Batata Salsa', checked: false, unit: 'un' }, { name: 'Batata Inglesa', checked: false, unit: 'kg' }, { name: 'Brócolis', checked: false, unit: 'un' }, { name: 'Cenoura', checked: false, unit: 'un' }, { name: 'Tomate', checked: false, unit: 'un' }, { name: 'Alho Poró', checked: false, unit: 'un' }],
-                "Mercearia": [{ name: 'Milho', checked: false, unit: 'un' }, { name: 'Ervilha', checked: false, unit: 'un' }, { name: 'Torrada Magic Toast', checked: false, unit: 'un' }, { name: 'Tapioca 500g', checked: false, unit: 'un' }, { name: 'Feijão Preto', checked: false, unit: 'kg' }, { name: 'Doce de Leite', checked: false, unit: 'un' }, { name: 'Cereal de Milho Sem Açúcar', checked: false, unit: 'un' }, { name: 'Leite em Pó', checked: false, unit: 'g' }, { name: 'Vinagre', checked: false, unit: 'un' }, { name: 'Pasta de Amendoim', checked: false, unit: 'un' }, { name: 'Aveia', checked: false, unit: 'g' }, { name: 'Tempero Sazon p/ Frango', checked: false, unit: 'un' }, { name: 'Tempero Sazon p/ Legumes', checked: false, unit: 'un' }, { name: 'Pimenta Liquída', checked: false, unit: 'un' }],
-                "Frios e Laticínios": [{ name: 'Frango Sassami', checked: false, unit: 'kg' }, { name: 'Requeijão Light', checked: false, unit: 'un' }],
-                "Bebidas": [{ name: 'Pepsi Twist', checked: false, unit: 'un' }],
-                "Outros": []
-            };
+<div class="toast" id="toast" role="status"><span id="toast-msg"></span><button id="toast-undo">Desfazer</button></div>
 
-            let shoppingList = {};
+<!-- Sheet: adicionar/editar item -->
+<dialog id="dlg-item">
+  <form class="sheet" method="dialog" id="form-item">
+    <div class="grab"></div>
+    <h3 id="item-title">Novo item</h3>
+    <label class="field"><span>Nome</span><input id="item-name" required maxlength="60" placeholder="Ex.: Queijo muçarela" autocomplete="off"></label>
+    <div class="field"><span>Unidade</span><div class="opts" id="item-unit"></div></div>
+    <label class="field"><span>Categoria</span><select id="item-cat"></select></label>
+    <div class="actions">
+      <button type="button" class="btn danger" id="item-delete" hidden>Excluir</button>
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary" id="item-save">Salvar</button>
+    </div>
+  </form>
+</dialog>
 
-            function saveList() { localStorage.setItem('shoppingList', JSON.stringify(shoppingList)); }
+<!-- Sheet: compartilhar -->
+<dialog id="dlg-share">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>Compartilhar lista</h3>
+    <label class="field"><span>Prévia (pode editar antes de enviar)</span><textarea id="share-text"></textarea></label>
+    <div class="actions">
+      <button class="btn ghost" id="share-copy">Copiar</button>
+      <button class="btn ghost" id="share-native" hidden>Mais…</button>
+      <button class="btn wa" id="share-wa">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.6 2.33A7.85 7.85 0 0 0 7.99 0C3.63 0 .07 3.56.06 7.93c0 1.4.37 2.76 1.06 3.96L0 16l4.2-1.1a7.93 7.93 0 0 0 3.79.96c4.37 0 7.93-3.56 7.93-7.93a7.9 7.9 0 0 0-2.32-5.6zM7.99 14.52a6.57 6.57 0 0 1-3.35-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.56 6.56 0 0 1-1-3.5 6.59 6.59 0 0 1 11.24-4.66 6.56 6.56 0 0 1 1.93 4.66c0 3.64-2.96 6.59-6.59 6.59zm3.62-4.93c-.2-.1-1.17-.58-1.35-.65-.18-.06-.32-.1-.45.1-.13.2-.51.65-.63.77-.11.14-.23.15-.43.05-.2-.1-.84-.31-1.59-.98a5.9 5.9 0 0 1-1.1-1.38c-.12-.2-.02-.3.08-.4.09-.09.2-.23.3-.35.1-.11.13-.2.2-.33.06-.13.03-.25-.02-.35-.05-.1-.44-1.07-.61-1.47-.16-.39-.33-.33-.45-.34h-.38a.73.73 0 0 0-.53.25c-.18.2-.69.68-.69 1.65s.71 1.92.81 2.05c.1.13 1.4 2.13 3.38 2.99.47.2.84.33 1.13.42.48.15.9.13 1.25.08.38-.06 1.17-.48 1.34-.94.16-.47.16-.86.11-.94-.05-.09-.18-.14-.38-.24z"/></svg>
+        WhatsApp
+      </button>
+    </div>
+  </div>
+</dialog>
 
-            function renderList() {
-                listContainer.innerHTML = '';
-                Object.keys(shoppingList).forEach(category => {
-                    if (shoppingList[category].length === 0) return;
-                    const categoryDiv = document.createElement('div');
-                    categoryDiv.className = 'mb-6';
-                    const categoryTitle = document.createElement('h2');
-                    categoryTitle.textContent = category;
-                    categoryTitle.className = 'text-xl font-semibold text-gray-700 mb-3 border-b pb-2';
-                    categoryDiv.appendChild(categoryTitle);
-                    const ul = document.createElement('ul');
-                    ul.className = 'space-y-3';
-                    shoppingList[category].forEach((item, index) => {
-                        const li = document.createElement('li');
-                        li.className = `flex items-center p-3 rounded-lg transition-all duration-300 ${item.checked ? 'bg-emerald-50' : 'bg-gray-50'}`;
-                        const uniqueId = `${category.replace(/\s/g, '-')}-${index}`;
-                        const checkbox = document.createElement('input');
-                        checkbox.type = 'checkbox';
-                        checkbox.checked = item.checked;
-                        checkbox.id = uniqueId;
-                        checkbox.className = 'h-5 w-5 rounded border-gray-300 text-teal-600 focus:ring-teal-600 cursor-pointer no-print';
-                        const itemContainer = document.createElement('div');
-                        itemContainer.className = 'ml-4 flex-grow flex items-center justify-between';
-                        const label = document.createElement('label');
-                        label.htmlFor = uniqueId;
-                        label.textContent = item.name;
-                        label.className = `flex-grow text-gray-700 cursor-pointer ${item.checked ? 'strikethrough' : ''}`;
-                        itemContainer.appendChild(label);
-                        const quantityContainer = document.createElement('div');
-                        quantityContainer.className = 'flex items-center no-print';
-                        const quantityInput = document.createElement('input');
-                        quantityInput.type = 'number';
-                        quantityInput.min = '0';
-                        quantityInput.step = (item.unit === 'un') ? '1' : '0.1';
-                        quantityInput.placeholder = '0';
-                        quantityInput.value = item.quantity || '';
-                        quantityInput.className = 'w-20 text-right px-2 py-1 border border-gray-200 rounded-md focus:ring-1 focus:ring-teal-500 focus:border-transparent';
-                        const unitLabel = document.createElement('span');
-                        unitLabel.textContent = item.unit;
-                        unitLabel.className = 'ml-2 text-sm text-gray-500 w-6';
-                        quantityContainer.appendChild(quantityInput);
-                        quantityContainer.appendChild(unitLabel);
-                        itemContainer.appendChild(quantityContainer);
-                        li.appendChild(checkbox);
-                        li.appendChild(itemContainer);
-                        ul.appendChild(li);
-                        checkbox.addEventListener('change', () => {
-                            item.checked = checkbox.checked;
-                            updateVisuals(li, label, item.checked);
-                            updateProgress();
-                            saveList();
-                        });
-                        quantityInput.addEventListener('input', () => {
-                            item.quantity = quantityInput.value;
-                            saveList();
-                        });
-                    });
-                    categoryDiv.appendChild(ul);
-                    listContainer.appendChild(categoryDiv);
-                });
-                updateProgress();
-            }
+<!-- Sheet: finalizar -->
+<dialog id="dlg-finish">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>Finalizar compra?</h3>
+    <p class="hint" id="finish-info"></p>
+    <p class="hint">A lista volta a ficar zerada para a próxima semana. Os preços ficam guardados como referência e a compra entra no histórico.</p>
+    <div class="actions">
+      <button class="btn ghost" data-close>Voltar</button>
+      <button class="btn primary" id="finish-ok">Finalizar</button>
+    </div>
+  </div>
+</dialog>
 
-            function updateVisuals(listItem, label, isChecked) {
-                label.classList.toggle('strikethrough', isChecked);
-                listItem.classList.toggle('bg-emerald-50', isChecked);
-                listItem.classList.toggle('bg-gray-50', !isChecked);
-            }
+<!-- Sheet: receita -->
+<dialog id="dlg-recipe">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>✨ Ideia de receita</h3>
+    <div id="recipe-body"></div>
+    <div class="actions" style="margin-top:14px"><button class="btn ghost" data-close>Fechar</button></div>
+  </div>
+</dialog>
 
-            function updateProgress() {
-                const allItems = Object.values(shoppingList).flat();
-                const checkedCount = allItems.filter(item => item.checked).length;
-                const totalCount = allItems.length;
-                const percentage = totalCount > 0 ? (checkedCount / totalCount) * 100 : 0;
-                progressBar.style.width = `${percentage}%`;
-                progressText.textContent = `${Math.round(percentage)}%`;
-            }
+<!-- Sheet: configurações -->
+<dialog id="dlg-settings">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>Configurações</h3>
+    <div class="field"><span>Tema</span><div class="opts" id="theme-opts">
+      <button data-theme="auto">Automático</button><button data-theme="light">Claro</button><button data-theme="dark">Escuro</button>
+    </div></div>
+    <button class="btn ghost full" id="btn-recipe">✨ Sugerir receita com os itens da lista</button>
+    <div class="divider"></div>
+    <h3 style="font-size:18px">Histórico de compras</h3>
+    <ul class="hist" id="hist"></ul>
+    <div class="divider"></div>
+    <h3 style="font-size:18px">Backup</h3>
+    <p class="hint">Exporte para passar a lista para outro celular ou guardar uma cópia.</p>
+    <div class="actions">
+      <button class="btn ghost" id="btn-export">Exportar</button>
+      <button class="btn ghost" id="btn-import">Importar</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+    <div class="divider"></div>
+    <label class="field"><span>Chave da API do Gemini (opcional)</span><input id="gemini-key" type="password" placeholder="AIza…" autocomplete="off"></label>
+    <p class="hint">Fica salva só neste aparelho. Sem chave, a receita abre no Claude ou no ChatGPT.</p>
+    <button class="btn ghost full" id="btn-restore">Restaurar itens padrão apagados</button>
+    <div class="actions" style="margin-top:16px"><button class="btn dark" data-close>Pronto</button></div>
+  </div>
+</dialog>
 
-            function addNewItem() {
-                const itemName = newItemInput.value.trim();
-                const itemUnit = newItemUnit.value;
-                if (itemName) {
-                    if (!shoppingList['Outros']) shoppingList['Outros'] = [];
-                    shoppingList['Outros'].push({ name: itemName, checked: false, unit: itemUnit });
-                    newItemInput.value = '';
-                    saveList();
-                    renderList();
-                }
-            }
-            
-            function clearCheckedItems() {
-                Object.keys(shoppingList).forEach(category => {
-                    shoppingList[category].forEach(item => {
-                        if (item.checked) {
-                            item.checked = false;
-                            item.quantity = '';
-                        }
-                    });
-                });
-                saveList();
-                renderList();
-            }
+<script>
+(() => {
+'use strict';
 
-            function loadList() {
-                let freshList = JSON.parse(JSON.stringify(initialList));
-                const savedListJSON = localStorage.getItem('shoppingList');
-                if (savedListJSON) {
-                    const savedList = JSON.parse(savedListJSON);
-                    if (savedList["Outros"] && savedList["Outros"].length > 0) {
-                        freshList["Outros"] = savedList["Outros"].map(item => ({ name: item.name, unit: item.unit, checked: false, quantity: '' }));
-                    }
-                }
-                shoppingList = freshList;
-                saveList(); 
-                renderList();
-            }
+/* ---------- Dados padrão ---------- */
+const CATS = [
+  { id: 'Frutas', emoji: '🍎' },
+  { id: 'Legumes e Verduras', emoji: '🥬' },
+  { id: 'Mercearia', emoji: '🥫' },
+  { id: 'Frios e Laticínios', emoji: '🧀' },
+  { id: 'Bebidas', emoji: '🥤' },
+  { id: 'Limpeza e Casa', emoji: '🧽' },
+  { id: 'Outros', emoji: '📦' },
+];
+const UNITS = [ { id: 'un', label: 'Unidade', step: 1 }, { id: 'kg', label: 'Quilo (kg)', step: 0.5 }, { id: 'g', label: 'Gramas (g)', step: 100 }, { id: 'pct', label: 'Pacote', step: 1 } ];
 
-            function showModal(modal, content) {
-                modal.classList.remove('hidden');
-                setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); }, 10);
-            }
+const DEFAULTS = [
+  ['Frutas','Maçã Fuji','un'],['Frutas','Limão Taiti','un'],['Frutas','Mamão','un'],['Frutas','Melão','un'],['Frutas','Banana','un'],
+  ['Legumes e Verduras','Pimentão Vermelho','un'],['Legumes e Verduras','Pimentão Verde','un'],['Legumes e Verduras','Abobrinha','un'],
+  ['Legumes e Verduras','Batata Salsa','un'],['Legumes e Verduras','Batata Inglesa','kg'],['Legumes e Verduras','Brócolis','un'],
+  ['Legumes e Verduras','Cenoura','un'],['Legumes e Verduras','Tomate','un'],['Legumes e Verduras','Alho Poró','un'],
+  ['Legumes e Verduras','Alface','un'],
+  ['Mercearia','Milho','un'],['Mercearia','Ervilha','un'],['Mercearia','Torrada Magic Toast','un'],['Mercearia','Tapioca 500g','un'],
+  ['Mercearia','Feijão Preto','kg'],['Mercearia','Doce de Leite','un'],['Mercearia','Cereal de Milho Sem Açúcar','un'],
+  ['Mercearia','Leite em Pó','g'],['Mercearia','Vinagre','un'],['Mercearia','Pasta de Amendoim','un'],['Mercearia','Aveia','g'],
+  ['Mercearia','Tempero Sazon p/ Frango','un'],['Mercearia','Tempero Sazon p/ Legumes','un'],['Mercearia','Pimenta Líquida','un'],
+  ['Mercearia','Ketchup','un'],['Mercearia','Nhoque','kg'],
+  ['Frios e Laticínios','Frango Sassami','kg'],['Frios e Laticínios','Requeijão Light','un'],
+  ['Bebidas','Pepsi Twist','un'],
+  ['Limpeza e Casa','Papel Toalha','un'],['Limpeza e Casa','Esponjinha 🧽','un'],
+];
 
-            function hideModal(modal, content) {
-                content.classList.add('scale-95', 'opacity-0');
-                setTimeout(() => { modal.classList.add('hidden'); }, 200);
-            }
+/* ---------- Utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const slug = s => norm(s).replace(/ /g, '-');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const uid = () => 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+const fmtNum = n => (Math.round(n * 100) / 100).toLocaleString('pt-BR');
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const unitOf = id => UNITS.find(u => u.id === id) || UNITS[0];
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
 
-            generateListButton.addEventListener('click', () => {
-                let listText = '🛒 *Minha Lista de Compras*\n\n';
-                let hasItems = false;
-                Object.keys(shoppingList).forEach(category => {
-                    const checkedItems = shoppingList[category].filter(item => item.checked);
-                    if (checkedItems.length > 0) {
-                        hasItems = true;
-                        listText += `*${category}*\n`;
-                        checkedItems.forEach(item => {
-                            listText += `- ${item.name}`;
-                            if (item.quantity && parseFloat(item.quantity) > 0) {
-                                listText += ` (${item.quantity} ${item.unit})`;
-                            }
-                            listText += '\n';
-                        });
-                    }
-                });
-                copyTextarea.value = hasItems ? listText.trim() : 'Nenhum item marcado na lista.';
-                showModal(copyModal, modalContent);
-            });
+/* ---------- Estado ---------- */
+const KEY = 'lista_compras_v2';
+let state;
 
-            copyButton.addEventListener('click', () => {
-                copyTextarea.select();
-                document.execCommand('copy');
-                copyButton.textContent = 'Copiado!';
-                copyButton.classList.add('bg-green-500');
-                copyButton.classList.remove('bg-teal-600');
-                setTimeout(() => {
-                    copyButton.textContent = 'Copiar Lista';
-                    copyButton.classList.remove('bg-green-500');
-                    copyButton.classList.add('bg-teal-600');
-                }, 2000);
-            });
-            
-            shareWhatsappButton.addEventListener('click', () => {
-                const encodedText = encodeURIComponent(copyTextarea.value);
-                window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
-            });
+function blank() {
+  return { items: [], seeded: [], mode: 'plan', collapsed: {}, theme: 'auto', apiKey: '', history: [], migrated: false };
+}
 
-            closeModalButton.addEventListener('click', () => hideModal(copyModal, modalContent));
-            copyModal.addEventListener('click', (e) => { if (e.target === copyModal) hideModal(copyModal, modalContent); });
+function makeItem(cat, name, unit, id) {
+  return { id: id || uid(), cat, name, unit, want: false, got: false, qty: '', price: '', lastPrice: '' };
+}
 
-            // --- Lógica do Gemini ---
-            generateRecipeButton.addEventListener('click', async () => {
-                const checkedItems = Object.values(shoppingList).flat().filter(item => item.checked);
-                
-                recipeContent.innerHTML = '<div class="flex justify-center items-center h-full"><div class="loader"></div></div>';
-                showModal(recipeModal, recipeModalContent);
+function seedDefaults(force = false) {
+  const names = new Set(state.items.map(i => norm(i.name)));
+  for (const [cat, name, unit] of DEFAULTS) {
+    const id = 'd-' + slug(name);
+    if (!force && state.seeded.includes(id)) continue;
+    if (!names.has(norm(name))) { state.items.push(makeItem(cat, name, unit, id)); names.add(norm(name)); }
+    if (!state.seeded.includes(id)) state.seeded.push(id);
+  }
+}
 
-                if (checkedItems.length < 2) {
-                    recipeContent.textContent = 'Por favor, selecione pelo menos 2 ingredientes para gerar uma receita.';
-                    return;
-                }
+function migrateOld() {
+  if (state.migrated) return;
+  state.migrated = true;
+  try {
+    const old = JSON.parse(localStorage.getItem('shoppingList') || 'null');
+    if (!old) return;
+    const names = new Set(state.items.map(i => norm(i.name)));
+    Object.entries(old).forEach(([cat, list]) => (list || []).forEach(o => {
+      if (!o || !o.name || names.has(norm(o.name))) return;
+      const c = CATS.some(x => x.id === cat) ? cat : 'Outros';
+      state.items.push(makeItem(c, o.name, ['un','kg','g'].includes(o.unit) ? o.unit : 'un'));
+      names.add(norm(o.name));
+    }));
+  } catch {}
+}
 
-                const ingredientsList = checkedItems.map(item => item.name).join(', ');
-                const prompt = `Crie uma receita simples e rápida usando os seguintes ingredientes: ${ingredientsList}. Se algum ingrediente essencial estiver faltando (como óleo ou sal), pode adicioná-lo. Formate a resposta de forma clara com um título para a receita, uma seção de "Ingredientes" e uma seção de "Modo de Preparo".`;
+function load() {
+  try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
+  catch { state = blank(); }
+  seedDefaults();
+  migrateOld();
+  save();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+const snapshot = () => JSON.stringify(state);
 
-                try {
-                    let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
-                    const payload = { contents: chatHistory };
-                    const apiKey = "AIzaSyB8DEuOcAad3AGQt-Yude4-B83l8ZFayzE";
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
-                    
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
+/* ---------- Tema ---------- */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const dark = state.theme === 'dark' || (state.theme === 'auto' && mq.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelectorAll('#theme-opts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === state.theme));
+}
+mq.addEventListener?.('change', applyTheme);
 
-                    if (!response.ok) {
-                        throw new Error(`API error: ${response.statusText}`);
-                    }
+/* ---------- Render ---------- */
+const listEl = $('#list'), dockEl = $('#dock'), summaryEl = $('#summary'), chipsEl = $('#chips');
+let query = '';
 
-                    const result = await response.json();
-                    
-                    if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts[0].text) {
-                        const recipeText = result.candidates[0].content.parts[0].text;
-                        recipeContent.textContent = recipeText;
-                    } else {
-                        throw new Error("Resposta da API inválida.");
-                    }
-                } catch (error) {
-                    console.error("Erro ao chamar a API Gemini:", error);
-                    recipeContent.textContent = "Desculpe, não foi possível gerar a receita neste momento. Tente novamente mais tarde.";
-                }
-            });
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_MORE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+const ICON_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 
-            closeRecipeModalButton.addEventListener('click', () => hideModal(recipeModal, recipeModalContent));
-            recipeModal.addEventListener('click', (e) => { if (e.target === recipeModal) hideModal(recipeModal, recipeModalContent); });
+function weekLabel() {
+  const d = new Date(), day = (d.getDay() + 6) % 7;
+  const mon = new Date(d); mon.setDate(d.getDate() - day);
+  return 'Semana de ' + mon.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+}
 
-            // Event Listeners Gerais
-            addItemButton.addEventListener('click', addNewItem);
-            newItemInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addNewItem(); });
-            clearCheckedButton.addEventListener('click', clearCheckedItems);
+function visibleItems() {
+  const q = norm(query);
+  return state.items.filter(i => (state.mode === 'plan' || i.want) && (!q || norm(i.name).includes(q)));
+}
 
-            loadList();
-        });
-    </script>
+function totals() {
+  const wanted = state.items.filter(i => i.want);
+  const got = wanted.filter(i => i.got);
+  const spent = got.reduce((s, i) => s + num(i.price), 0);
+  return { wanted: wanted.length, got: got.length, spent };
+}
+
+function rowHTML(i) {
+  const u = unitOf(i.unit);
+  if (state.mode === 'plan') {
+    return `<li class="row ${i.want ? 'on' : ''}" data-id="${i.id}">
+      <button class="tick" data-act="want" aria-label="${i.want ? 'Tirar' : 'Colocar'} ${esc(i.name)} na lista" aria-pressed="${i.want}">${ICON_CHECK}</button>
+      <button class="name" data-act="want"><span>${esc(i.name)}</span></button>
+      ${i.want ? `<div class="step">
+        <button data-act="dec" aria-label="Diminuir">−</button>
+        <label><input data-act="qty" inputmode="decimal" value="${esc(i.qty)}" placeholder="0" aria-label="Quantidade de ${esc(i.name)}"><span class="unit">${u.id}</span></label>
+        <button data-act="inc" aria-label="Aumentar">+</button></div>` : ''}
+      <button class="more" data-act="edit" aria-label="Editar ${esc(i.name)}">${ICON_MORE}</button>
+    </li>`;
+  }
+  const q = num(i.qty);
+  const sub = q ? `${fmtNum(q)} ${u.id}` : '';
+  const ph = i.lastPrice ? fmtNum(num(i.lastPrice)) : '0,00';
+  return `<li class="row ${i.got ? 'got' : ''}" data-id="${i.id}">
+    <button class="tick" data-act="got" aria-label="${esc(i.name)} no carrinho" aria-pressed="${i.got}">${ICON_CHECK}</button>
+    <button class="name" data-act="got"><span>${esc(i.name)}</span>${sub ? `<small>${sub}</small>` : ''}</button>
+    <label class="price"><span>R$</span><input data-act="price" inputmode="decimal" value="${esc(i.price)}" placeholder="${ph}" aria-label="Preço de ${esc(i.name)}"></label>
+  </li>`;
+}
+
+function render() {
+  const plan = state.mode === 'plan';
+  $('#tab-plan').setAttribute('aria-selected', plan);
+  $('#tab-shop').setAttribute('aria-selected', !plan);
+  $('#subtitle').textContent = weekLabel();
+  $('#search').placeholder = plan ? 'Buscar ou adicionar item…' : 'Buscar na lista…';
+
+  const items = visibleItems();
+  const groups = CATS.map(c => {
+    let list = items.filter(i => catOf(i.cat).id === c.id);
+    list.sort((a, b) => plan ? collator.compare(a.name, b.name) : (a.got - b.got) || collator.compare(a.name, b.name));
+    return { c, list };
+  }).filter(g => g.list.length);
+
+  if (!groups.length) {
+    if (query && plan) {
+      listEl.innerHTML = `<div class="empty"><div class="e">🔎</div><h3>“${esc(query)}” não está na lista</h3><p>Quer cadastrar como item novo?</p><button class="btn primary" style="margin-top:10px" data-act="add-from-search">+ Adicionar “${esc(query)}”</button></div>`;
+    } else if (query) {
+      listEl.innerHTML = `<div class="empty"><div class="e">🔎</div><h3>Nada encontrado</h3><p>Nenhum item da lista combina com “${esc(query)}”.</p></div>`;
+    } else {
+      listEl.innerHTML = `<div class="empty"><div class="e">🧺</div><h3>Lista vazia</h3><p>Vá em <b>Montar lista</b> e toque nos itens que você precisa comprar.</p><button class="btn dark" style="margin-top:10px" data-act="go-plan">Montar lista</button></div>`;
+    }
+  } else {
+    listEl.innerHTML = groups.map(({ c, list }) => {
+      const closed = !query && state.collapsed[state.mode + c.id];
+      const count = plan ? `${list.filter(i => i.want).length}/${list.length}` : `${list.filter(i => i.got).length}/${list.length}`;
+      return `<section class="cat ${closed ? 'closed' : ''}" id="cat-${slug(c.id)}">
+        <button class="cat-head" data-act="toggle-cat" data-cat="${esc(c.id)}" aria-expanded="${!closed}">
+          <span class="emo">${c.emoji}</span><h2>${esc(c.id)}</h2><span class="count">${count}</span>${ICON_CHEV}
+        </button>
+        <ul class="items">${list.map(rowHTML).join('')}</ul>
+      </section>`;
+    }).join('');
+  }
+
+  chipsEl.innerHTML = groups.length > 1 ? groups.map(({ c, list }) => {
+    const n = plan ? list.filter(i => i.want).length : list.filter(i => !i.got).length;
+    return `<button class="chip" data-act="jump" data-cat="${esc(c.id)}">${c.emoji} ${esc(c.id)}${n ? `<b>${n}</b>` : ''}</button>`;
+  }).join('') : '';
+  chipsEl.hidden = !chipsEl.innerHTML;
+
+  renderSummary();
+  renderDock();
+}
+
+function renderSummary() {
+  const t = totals();
+  $('#pill').textContent = t.wanted;
+  if (state.mode === 'plan') {
+    summaryEl.innerHTML = t.wanted
+      ? `<div><div class="big">${t.wanted} ${t.wanted === 1 ? 'item' : 'itens'} na lista</div><div class="small">Toque nos itens que faltam em casa</div></div>`
+      : `<div><div class="big">O que falta em casa?</div><div class="small">Toque nos itens para montar a lista da semana</div></div>`;
+  } else {
+    const p = t.wanted ? Math.round(t.got / t.wanted * 100) : 0;
+    summaryEl.innerHTML = `<div class="ring" style="--p:${p}"><span>${p}%</span></div>
+      <div><div class="big">${t.got} de ${t.wanted} no carrinho</div><div class="small">${t.spent ? 'Total até agora: <b>' + BRL.format(t.spent) + '</b>' : 'Anote os preços para ver o total'}</div></div>`;
+  }
+}
+
+function renderDock() {
+  const t = totals();
+  if (state.mode === 'plan') {
+    dockEl.innerHTML = `<button class="btn ghost" data-act="add" aria-label="Novo item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Item</button>
+      <button class="btn primary" data-act="share" ${t.wanted ? '' : 'disabled style="opacity:.5"'}>Compartilhar lista</button>`;
+  } else {
+    dockEl.innerHTML = `<button class="btn ghost" data-act="share" aria-label="Compartilhar">Compartilhar</button>
+      <button class="btn primary" data-act="finish" ${t.wanted ? '' : 'disabled style="opacity:.5"'}>Finalizar compra</button>`;
+  }
+}
+
+/* ---------- Ações na lista ---------- */
+const byId = id => state.items.find(i => i.id === id);
+
+function setQty(item, v) {
+  item.qty = v > 0 ? String(Math.round(v * 100) / 100) : '';
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'INPUT') return;
+  const act = el.dataset.act;
+  const row = el.closest('[data-id]');
+  const item = row && byId(row.dataset.id);
+
+  switch (act) {
+    case 'want':
+      item.want = !item.want;
+      if (!item.want) { item.got = false; item.qty = ''; }
+      buzz(); save(); render(); break;
+    case 'got':
+      item.got = !item.got; buzz(); save(); render(); break;
+    case 'inc': case 'dec': {
+      const step = unitOf(item.unit).step;
+      const v = num(item.qty) + (act === 'inc' ? step : -step);
+      setQty(item, Math.max(0, v));
+      row.querySelector('input').value = item.qty; save(); break;
+    }
+    case 'edit': openItem(item); break;
+    case 'add': openItem(null); break;
+    case 'add-from-search': openItem(null, query); break;
+    case 'toggle-cat': {
+      const k = state.mode + el.dataset.cat;
+      state.collapsed[k] = !state.collapsed[k]; save(); render(); break;
+    }
+    case 'jump': {
+      const k = state.mode + el.dataset.cat;
+      if (state.collapsed[k]) { state.collapsed[k] = false; save(); render(); }
+      const sec = document.getElementById('cat-' + slug(el.dataset.cat));
+      const off = $('#top').offsetHeight + 8;
+      window.scrollTo({ top: sec.getBoundingClientRect().top + scrollY - off, behavior: 'smooth' });
+      break;
+    }
+    case 'share': openShare(); break;
+    case 'finish': openFinish(); break;
+    case 'go-plan': setMode('plan'); break;
+  }
+});
+
+listEl.addEventListener('input', e => {
+  const inp = e.target, row = inp.closest('[data-id]'); if (!row) return;
+  const item = byId(row.dataset.id);
+  if (inp.dataset.act === 'qty') item.qty = inp.value.replace(/[^\d.,]/g, '');
+  if (inp.dataset.act === 'price') { item.price = inp.value.replace(/[^\d.,]/g, ''); renderSummary(); }
+  save();
+});
+listEl.addEventListener('focusin', e => { if (e.target.matches('input')) e.target.select(); });
+listEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+
+function setMode(m) {
+  state.mode = m; query = ''; $('#search').value = ''; $('#search-wrap').classList.remove('has');
+  save(); render(); window.scrollTo({ top: 0 });
+}
+$('#tab-plan').onclick = () => setMode('plan');
+$('#tab-shop').onclick = () => setMode('shop');
+
+$('#search').addEventListener('input', e => { query = e.target.value; $('#search-wrap').classList.toggle('has', !!query); render(); });
+$('#search').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const vis = visibleItems();
+  if (state.mode === 'plan' && query.trim() && !vis.length) openItem(null, query.trim());
+  e.target.blur();
+});
+$('#search-clear').onclick = () => { query = ''; $('#search').value = ''; $('#search-wrap').classList.remove('has'); render(); };
+addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 4), { passive: true });
+
+/* ---------- Toast com desfazer ---------- */
+let toastTimer, undoSnap;
+function toast(msg, snap) {
+  $('#toast-msg').textContent = msg; undoSnap = snap;
+  $('#toast-undo').hidden = !snap;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 4500);
+}
+$('#toast-undo').onclick = () => {
+  if (!undoSnap) return;
+  state = JSON.parse(undoSnap); undoSnap = null; save(); applyTheme(); render();
+  $('#toast').classList.remove('show');
+};
+
+/* ---------- Sheets ---------- */
+function openDlg(d) { d.showModal(); }
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+});
+
+// Item
+let editing = null, pickedUnit = 'un';
+$('#item-cat').innerHTML = CATS.map(c => `<option value="${esc(c.id)}">${c.emoji} ${esc(c.id)}</option>`).join('');
+function renderUnits() {
+  $('#item-unit').innerHTML = UNITS.map(u => `<button type="button" data-u="${u.id}" aria-pressed="${u.id === pickedUnit}">${u.label}</button>`).join('');
+}
+$('#item-unit').onclick = e => { const b = e.target.closest('[data-u]'); if (b) { pickedUnit = b.dataset.u; renderUnits(); } };
+function openItem(item, preset = '') {
+  editing = item;
+  $('#item-title').textContent = item ? 'Editar item' : 'Novo item';
+  $('#item-name').value = item ? item.name : preset;
+  $('#item-cat').value = item ? catOf(item.cat).id : 'Outros';
+  pickedUnit = item ? item.unit : 'un';
+  $('#item-delete').hidden = !item;
+  renderUnits(); openDlg($('#dlg-item'));
+  if (!item) setTimeout(() => $('#item-name').focus(), 50);
+}
+$('#form-item').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#item-name').value.trim(); if (!name) return;
+  const cat = $('#item-cat').value;
+  const dup = state.items.find(i => norm(i.name) === norm(name) && i !== editing);
+  if (dup) { $('#dlg-item').close(); toast(`“${dup.name}” já existe na lista`); return; }
+  if (editing) { Object.assign(editing, { name, cat, unit: pickedUnit }); toast('Item atualizado'); }
+  else {
+    const it = makeItem(cat, name, pickedUnit); it.want = true;
+    state.items.push(it); toast(`“${name}” adicionado e marcado`);
+    query = ''; $('#search').value = ''; $('#search-wrap').classList.remove('has');
+  }
+  save(); render(); $('#dlg-item').close();
+});
+$('#item-delete').onclick = () => {
+  const snap = snapshot();
+  state.items = state.items.filter(i => i !== editing);
+  save(); render(); $('#dlg-item').close(); toast(`“${editing.name}” excluído`, snap);
+};
+
+// Compartilhar
+function buildText() {
+  const shop = state.mode === 'shop';
+  let out = '🛒 *Lista de Compras*\n_' + weekLabel() + '_\n';
+  CATS.forEach(c => {
+    const list = state.items.filter(i => i.want && catOf(i.cat).id === c.id && !(shop && i.got)).sort((a, b) => collator.compare(a.name, b.name));
+    if (!list.length) return;
+    out += `\n${c.emoji} *${c.id}*\n`;
+    list.forEach(i => { const q = num(i.qty); out += `• ${i.name}${q ? ` — ${fmtNum(q)} ${i.unit}` : ''}\n`; });
+  });
+  return out.trim();
+}
+function openShare() {
+  if (!totals().wanted) { toast('Marque algum item primeiro'); return; }
+  $('#share-text').value = buildText();
+  $('#share-native').hidden = !navigator.share;
+  openDlg($('#dlg-share'));
+}
+$('#share-copy').onclick = async () => {
+  const txt = $('#share-text').value;
+  try { await navigator.clipboard.writeText(txt); } catch { $('#share-text').select(); document.execCommand('copy'); }
+  toast('Lista copiada ✓');
+};
+$('#share-wa').onclick = () => window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent($('#share-text').value), '_blank');
+$('#share-native').onclick = () => navigator.share({ text: $('#share-text').value }).catch(() => {});
+
+// Finalizar
+function openFinish() {
+  const t = totals();
+  $('#finish-info').innerHTML = `${t.got} de ${t.wanted} itens no carrinho${t.spent ? ' · total <b>' + BRL.format(t.spent) + '</b>' : ''}.` +
+    (t.got < t.wanted ? ' Os itens que não foram pro carrinho continuam na lista.' : '');
+  openDlg($('#dlg-finish'));
+}
+$('#finish-ok').onclick = () => {
+  const snap = snapshot(), t = totals();
+  if (t.got) state.history.unshift({ date: new Date().toISOString(), count: t.got, total: t.spent });
+  state.history = state.history.slice(0, 30);
+  state.items.forEach(i => {
+    if (num(i.price)) i.lastPrice = i.price;
+    i.price = '';
+    if (i.got) { i.want = false; i.got = false; i.qty = ''; }
+  });
+  if (!state.items.some(i => i.want)) state.mode = 'plan';
+  save(); render(); $('#dlg-finish').close(); window.scrollTo({ top: 0 });
+  toast('Compra finalizada 🎉', snap);
+};
+
+// Configurações
+$('#btn-settings').onclick = () => {
+  $('#gemini-key').value = state.apiKey || '';
+  $('#hist').innerHTML = state.history.length ? state.history.map(h =>
+    `<li><span>${new Date(h.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })} · ${h.count} itens</span><b>${h.total ? BRL.format(h.total) : '—'}</b></li>`
+  ).join('') : '<li><span style="color:var(--muted)">Nenhuma compra finalizada ainda.</span></li>';
+  applyTheme(); openDlg($('#dlg-settings'));
+};
+$('#theme-opts').onclick = e => { const b = e.target.closest('[data-theme]'); if (b) { state.theme = b.dataset.theme; save(); applyTheme(); } };
+$('#gemini-key').addEventListener('change', e => { state.apiKey = e.target.value.trim(); save(); });
+$('#btn-restore').onclick = () => {
+  const before = state.items.length, snap = snapshot();
+  seedDefaults(true); save(); render();
+  const n = state.items.length - before;
+  toast(n ? `${n} ${n === 1 ? 'item restaurado' : 'itens restaurados'}` : 'Nenhum item padrão faltando', n ? snap : null);
+};
+$('#btn-export').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'lista_compras', v: 2, items: state.items, history: state.history }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'lista-compras-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#btn-import').onclick = () => $('#import-file').click();
+$('#import-file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.items)) throw 0;
+    const snap = snapshot();
+    state.items = data.items.filter(i => i && i.name).map(i => Object.assign(makeItem('Outros', '', 'un'), i, { name: String(i.name).slice(0, 60) }));
+    if (Array.isArray(data.history)) state.history = data.history.slice(0, 30);
+    save(); render(); $('#dlg-settings').close(); toast('Backup importado', snap);
+  } catch { toast('Arquivo inválido'); }
+  e.target.value = '';
+};
+
+// Receita
+$('#btn-recipe').onclick = async () => {
+  $('#dlg-settings').close();
+  const ings = state.items.filter(i => i.want).map(i => i.name.replace(/[^\p{L}\p{N} .,/-]/gu, '').trim());
+  const body = $('#recipe-body');
+  openDlg($('#dlg-recipe'));
+  if (ings.length < 2) { body.innerHTML = '<p class="hint">Marque pelo menos 2 itens na lista para gerar uma receita.</p>'; return; }
+  const prompt = `Crie uma receita simples e rápida usando os seguintes ingredientes: ${ings.join(', ')}. Pode usar básicos como óleo, sal e temperos. Responda em português, em texto simples (sem markdown), com título, "Ingredientes" e "Modo de preparo".`;
+  if (!state.apiKey) {
+    const q = encodeURIComponent(prompt);
+    body.innerHTML = `<p class="hint">Escolha onde gerar a receita com os ${ings.length} itens da lista:</p>
+      <div class="actions"><a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://claude.ai/new?q=${q}">Abrir no Claude</a>
+      <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${q}">Abrir no ChatGPT</a></div>
+      <p class="hint" style="margin-top:14px">Dica: coloque uma chave do Gemini nas configurações para ver a receita direto aqui.</p>`;
+    return;
+  }
+  body.innerHTML = '<div class="spinner"></div>';
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+    });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const text = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+    if (!text) throw new Error('vazio');
+    body.innerHTML = `<div class="recipe">${esc(text.replace(/\*\*|##+ ?/g, ''))}</div>`;
+  } catch (err) {
+    body.innerHTML = `<p class="hint">Não deu para gerar a receita agora (${esc(err.message)}). Confira a chave do Gemini nas configurações.</p>`;
+  }
+};
+
+/* ---------- Início ---------- */
+load(); applyTheme(); render();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+})();
+</script>
 </body>
 </html>

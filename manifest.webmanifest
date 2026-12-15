@@ -1,0 +1,14 @@
+{
+  "name": "Lista de Compras",
+  "short_name": "Compras",
+  "description": "Monte a lista em casa, marque no mercado e compartilhe no WhatsApp.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F1E8",
+  "theme_color": "#1F7A4D",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "carrinho-de-compras.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
